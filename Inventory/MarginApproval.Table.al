@@ -26,11 +26,9 @@ table 50071 "Margin Approval"
         {
             Caption = 'Source Line No.';
         }
-        field(5; Status; Option)
+        field(5; Status; enum MarginApprovalSOStatus)
         {
             Caption = 'Status';
-            OptionMembers = "Waiting for Margin Approval","Waiting for User Comment","Waiting for Approval",Approved,Rejected;
-            OptionCaption = 'Waiting for Margin Approval,Waiting for User Comment,Waiting for Approval,Approved,Rejected';
             trigger OnValidate()
             var
                 MarginApp: Record "Margin Approval";
@@ -204,7 +202,7 @@ table 50071 "Margin Approval"
                                 if MarginApp."Original Unit Price" = 0 then
                                     MarginApp."Original Unit Price" := MarginApp."Unit Price";
                                 MarginApp.Validate("Unit Price", SalesLine."Unit Price");
-                                MarginApp.Validate(Status, MarginApp.Status::"Waiting for Margin Approval");
+                                MarginApp.Validate(Status, MarginApp.Status::New);      //"Waiting for Margin Approval");
                                 MarginApp."Below Margin" := false;
                                 MarginApp."Approved/Rejected by" := '';
                                 MarginApp."Approved by Entry No." := 0;
@@ -292,14 +290,14 @@ table 50071 "Margin Approval"
                     MarginApp."Approved/Rejected by" := MarginApp2."Approved/Rejected by";
                     MarginApp."Approved by Entry No." := pEntryNo;
                 end else
-                    MarginApp.Validate(Status, MarginApp.Status::"Waiting for Margin Approval");
+                    MarginApp.Validate(Status, MarginApp.Status::Waiting);
                 MarginApp.Insert(true);
             end else begin
                 if (MarginApp."Item No." <> pItemNo) OR
                                 (MarginApp."Currency Code" <> pCurrCode) or
                                 (MarginApp."Unit Price" <> pUnitPrice) or
                                 (MarginApp."Customer No." <> pCustNo) then begin
-                    MarginApp.Validate(Status, MarginApp.Status::"Waiting for Margin Approval");
+                    MarginApp.Validate(Status, MarginApp.Status::Waiting);
                     MarginApp.Validate("Customer No.", pCustNo);
                     MarginApp.Validate("Item No.", pItemNo);
                     MarginApp.Validate("Unit Price", pUnitPrice);
@@ -347,7 +345,7 @@ table 50071 "Margin Approval"
         exit(SalesSetup."Margin Approval" <> SalesSetup."Margin Approval"::inActive);
     end;
 
-      procedure MarginApprovalSOActive(): Boolean
+    procedure MarginApprovalSOActive(): Boolean
     var
         SalesSetup: Record "Sales & Receivables Setup";
     begin
@@ -498,7 +496,7 @@ table 50071 "Margin Approval"
 
     procedure UserCommentEnabled(): Boolean
     Begin
-        exit(Rec.Status = Rec.Status::"Waiting for User Comment");
+        exit(Rec.Status = Rec.Status::WaitingComment);
     End;
 
     procedure Setapprovedpricebookline(marginapproval: Record "Margin Approval")
@@ -506,7 +504,8 @@ table 50071 "Margin Approval"
         pricelist: record "Price List Line";
         SalesLine: Record "Sales Line";
     begin
-        if (marginapproval.Status = marginapproval.Status::Approved) and (marginapproval."Source Type" = marginapproval."Source Type"::"Price Book") then begin
+        if (marginapproval.Status = marginapproval.Status::Approved) and 
+          (marginapproval."Source Type" = marginapproval."Source Type"::"Price Book") then begin
 
             pricelist.setrange("Price List Code", rec."Source No.");
             pricelist.setrange("Line No.", marginapproval."Source Line No.");

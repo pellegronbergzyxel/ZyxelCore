@@ -2070,7 +2070,7 @@ codeunit 50055 AmazonHelper
                         MarginApproval.requeststatusDT := CurrentDateTime;
                         MarginApproval.requeststatus := MarginApproval.requeststatus::send;
                         MarginApproval.is_low_margin := is_low_margin;
-                        MarginApproval.Status := MarginApproval.Status::"Waiting for Margin Approval";
+                        MarginApproval.Status := MarginApproval.Status::WaitingRequest;
                         ;
                         IF part_number = MarginApproval."Item No." then begin
                             Case is_low_margin of
@@ -2088,7 +2088,7 @@ codeunit 50055 AmazonHelper
                                     begin
                                         MarginApproval.requeststatus := MarginApproval.requeststatus::WaitingPrice;
                                         MarginApproval."Below Margin" := true;
-                                        MarginApproval.Status := MarginApproval.Status::"Waiting for Approval";
+                                        MarginApproval.Status := MarginApproval.Status::WaitingComment;
                                     end;
 
                             End;
@@ -2139,7 +2139,7 @@ codeunit 50055 AmazonHelper
                         MarginApproval.requeststatusDT := CurrentDateTime;
                         MarginApproval.requeststatus := MarginApproval.requeststatus::SendPrice;
 
-                        MarginApproval.Status := MarginApproval.Status::"Waiting for Margin Approval";
+                        MarginApproval.Status := MarginApproval.Status::WaitingApproval;
                         MarginApproval.Modify()
 
                     end;
@@ -2188,7 +2188,7 @@ codeunit 50055 AmazonHelper
                             if TokenValue.asValue.AsText().contains('received') then begin
                                 MarginApproval.requeststatusDT := CurrentDateTime;
                                 MarginApproval.requeststatus := MarginApproval.requeststatus::SendPrice;
-                                MarginApproval.Status := MarginApproval.Status::"Waiting for Margin Approval";
+                                MarginApproval.Status := MarginApproval.Status::WaitingApproval;
                                 MarginApproval.Modify()
                             end;
                     end;
@@ -2288,6 +2288,7 @@ codeunit 50055 AmazonHelper
 
 
         // loop >>
+        MarginApproval.setrange(Status,MarginApproval.Status::New);
         marginapproval.setrange(requeststatus, marginapproval.requeststatus::new);
         if marginapproval.findset() then
             repeat
@@ -2615,6 +2616,7 @@ codeunit 50055 AmazonHelper
 
         marginapproval.setrange("Source Type", marginapproval."Source Type"::"Price Book");
         marginapproval.setrange(requeststatus, marginapproval.requeststatus::WaitingPrice);
+        MarginApproval.SetRange(Status,MarginApproval.Status::ReadyComment);
         MarginApproval.setrange("Source No.", MarginApprovalfilter."Source No.");
         MarginApproval.setrange("Customer No.", MarginApprovalfilter."Customer No.");
         marginapproval.setfilter("User Comment", '<>%1', '');
@@ -2764,6 +2766,7 @@ codeunit 50055 AmazonHelper
         totalDoc.add('company', Marginsetup.ApiCompanyname);
         marginapproval.setrange("Source Type", marginapproval."Source Type"::Sales);
         marginapproval.setrange(requeststatus, marginapproval.requeststatus::WaitingPrice);
+        MarginApproval.setrange(status,MarginApproval.Status::ReadyComment);
         MarginApproval.setrange("Source No.", MarginApprovalfilter."Source No.");
         marginapproval.setfilter("User Comment", '<>%1', '');
         if marginapproval.findset() then begin
@@ -2816,7 +2819,7 @@ codeunit 50055 AmazonHelper
                 TempBlob.CreateOutStream(outStr, TextEncoding::UTF8);
                 outStr.WriteText(totextvar);
                 TempBlob.CreateInStream(inStr, TextEncoding::UTF8);
-                fileName := 'Shopify_postfulfillment.txt';
+                fileName := 'margin_approval.txt';
                 File.DownloadFromStream(inStr, 'Export', '', '', fileName);
             end;
         end;
@@ -2824,7 +2827,7 @@ codeunit 50055 AmazonHelper
     end;
 
 
-    Procedure checkandSetMarginApproval(var PriceListLine: Record "Price List Line"; var IsHandled: Boolean)
+    Procedure checkandSetMarginApproval(var PriceListLine: Record "Price List Line"; var IsHandled: Boolean; set2Send: boolean)
     var
         salessetup: Record "Sales & Receivables Setup";
         MarginApproval: record "Margin Approval";
@@ -2843,7 +2846,10 @@ codeunit 50055 AmazonHelper
                        (MarginApproval."Currency Code" <> PriceListLine."Currency Code") or
                        (MarginApproval."Unit Price" <> PriceListLine."Unit Price") or
                        (MarginApproval."Customer No." <> PriceListLine."Assign-to No.") then begin
-                        MarginApproval.Status := MarginApproval.Status::"Waiting for Margin Approval";
+                        if set2send then 
+                        MarginApproval.Status := MarginApproval.Status::New
+                        else 
+                        MarginApproval.Status := MarginApproval.Status::Waiting;
                         MarginApproval.requeststatus := MarginApproval.requeststatus::new;
                         MarginApproval.Validate("Customer No.", PriceListLine."Assign-to No.");
                         MarginApproval.Validate("Item No.", PriceListLine."Product No.");
@@ -2869,7 +2875,11 @@ codeunit 50055 AmazonHelper
                        (MarginApproval."Currency Code" <> PriceListLine."Currency Code") or
                        (MarginApproval."Unit Price" <> PriceListLine."Unit Price") or
                        (MarginApproval."Customer No." <> PriceListLine."Assign-to No.") then begin
-                        MarginApproval.Status := MarginApproval.Status::"Waiting for Margin Approval";
+                           if set2send then 
+                        MarginApproval.Status := MarginApproval.Status::New
+                        else 
+                        MarginApproval.Status := MarginApproval.Status::Waiting;
+                        
                         MarginApproval.requeststatus := MarginApproval.requeststatus::new;
                         MarginApproval.Validate("Customer No.", PriceListLine."Assign-to No.");
                         MarginApproval.Validate("Item No.", PriceListLine."Product No.");
@@ -2951,7 +2961,7 @@ codeunit 50055 AmazonHelper
         MarginApproval: record "Margin Approval";
         x: integer;
     begin
-        checkandSetMarginApproval(PriceListLine, IsHandled);
+        checkandSetMarginApproval(PriceListLine, IsHandled,false);
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Price List Line", 'OnAfterValidateEvent', 'Status', false, false)]
@@ -3462,6 +3472,7 @@ codeunit 50055 AmazonHelper
         if salessetups."Margin Approval" = salessetups."Margin Approval"::inActive then
             exit;
         marginapproval.setrange("Source Type", marginapproval."Source Type"::"Price Book");
+        marginapproval.setrange(Status,marginapproval.status::ReadyComment);
         marginapproval.setrange(requeststatus, marginapproval.requeststatus::WaitingPrice);
         marginapproval.setfilter("User Comment", '<>%1', '');
         if marginapproval.findset() then
@@ -3551,7 +3562,7 @@ codeunit 50055 AmazonHelper
 
 
         SL.MarginApprovalEntryNo := marginApproval.GetEntryNoSales(SL."Document No.", SL."Line No.");
-        SL.MarginApprovalSOStatus := SL.MarginApprovalSOStatus::WaitingRequest;
+        SL.MarginApprovalSOStatus := SL.MarginApprovalSOStatus::Waiting;  //
 
     end;
 

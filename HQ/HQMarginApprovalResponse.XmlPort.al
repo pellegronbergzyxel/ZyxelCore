@@ -32,7 +32,7 @@ xmlport 50011 "HQ Margin Approval Response"
                         MarginApproval.requeststatusDT := CurrentDateTime;
                         case UpperCase(IsApproved) of
                             'C':
-                                MarginApproval.Status := MarginApproval.Status::"Waiting for User Comment";
+                                MarginApproval.Status := MarginApproval.Status::WaitingComment;
                             'N':
                                 begin
                                     MarginApproval.Status := MarginApproval.Status::Rejected;
