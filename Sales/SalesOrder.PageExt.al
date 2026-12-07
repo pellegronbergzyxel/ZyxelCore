@@ -508,7 +508,28 @@ PageExtension 50126 SalesOrderZX extends "Sales Order"
         }
 
         addLast("F&unctions")
+
         {
+            group(marginApproval)
+            {
+               
+                Action(MarginApprovalSO)
+            {
+                ApplicationArea = Basic, Suite;
+                Caption = 'Send for margin check';
+                Ellipsis = true;
+                Image = SendApprovalRequest;
+                Promoted = true;
+                PromotedCategory = Process;
+                trigger OnAction()
+                var
+                    amazonhelper: Codeunit AmazonHelper;
+                begin
+                    amazonhelper.MarkSalesOrderForSend(rec."No.");
+                end;
+
+            }
+            }
             group("Amazon")
             {
                 Caption = 'Amazon';

@@ -260,10 +260,10 @@ table 50071 "Margin Approval"
                 SalesLine."No.",
                 SalesLine."Currency Code",
                 SalesLine."Unit Price",
-                MarginApp.GetEntryNo(PriceLine."Price List Code", PriceLine."Line No."));  // Get the Entry no. from the price book, so it will be visible where it original was approved from.
+                MarginApp.GetEntryNo(PriceLine."Price List Code", PriceLine."Line No."),false);  // Get the Entry no. from the price book, so it will be visible where it original was approved from.
     end;
 
-    procedure MarginApproved(pSourcetype: Enum "Margin Approval Type"; pDocumentType: Enum "Sales Document Type"; pSourceNo: Code[20]; pSourceLineNo: Integer; pCustNo: Code[20]; pItemNo: Code[20]; pCurrCode: Code[20]; pUnitPrice: Decimal; pEntryNo: Integer) rValue: Boolean
+    procedure MarginApproved(pSourcetype: Enum "Margin Approval Type"; pDocumentType: Enum "Sales Document Type"; pSourceNo: Code[20]; pSourceLineNo: Integer; pCustNo: Code[20]; pItemNo: Code[20]; pCurrCode: Code[20]; pUnitPrice: Decimal; pEntryNo: Integer; Send: Boolean) rValue: Boolean
     var
         MarginApp: Record "Margin Approval";
         MarginApp2: Record "Margin Approval";
@@ -290,6 +290,9 @@ table 50071 "Margin Approval"
                     MarginApp."Approved/Rejected by" := MarginApp2."Approved/Rejected by";
                     MarginApp."Approved by Entry No." := pEntryNo;
                 end else
+                if send then 
+                    MarginApp.Validate(Status, MarginApp.Status::new)
+                    else 
                     MarginApp.Validate(Status, MarginApp.Status::Waiting);
                 MarginApp.Insert(true);
             end else begin

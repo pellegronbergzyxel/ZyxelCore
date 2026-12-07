@@ -2863,7 +2863,7 @@ codeunit 50055 AmazonHelper
                         IsHandled := true;
                     end;
                 end else begin
-                    if MarginApproval.MarginApproved(MarginApproval."Source Type"::"Price Book", MarginApproval."Sales Document Type"::Quote, PriceListLine."Price List Code", PriceListLine."line no.", PriceListLine."Assign-to No.", PriceListLine."Product No.", PriceListLine."Currency Code", PriceListLine."Unit Price", MarginApproval."Entry No.") then begin
+                    if MarginApproval.MarginApproved(MarginApproval."Source Type"::"Price Book", MarginApproval."Sales Document Type"::Quote, PriceListLine."Price List Code", PriceListLine."line no.", PriceListLine."Assign-to No.", PriceListLine."Product No.", PriceListLine."Currency Code", PriceListLine."Unit Price", MarginApproval."Entry No.",set2Send) then begin
                         PriceListLine.Status := PriceListLine.Status::WaitingApproval;
                     end;
                     IsHandled := true;
@@ -3558,7 +3558,7 @@ codeunit 50055 AmazonHelper
                         SL."No.",
                         SL."Currency Code",
                         SL."Unit Price",
-                        marginApproval.GetEntryNoSales(SL."Document No.", SL."Line No."));
+                        marginApproval.GetEntryNoSales(SL."Document No.", SL."Line No."),false);
 
 
         SL.MarginApprovalEntryNo := marginApproval.GetEntryNoSales(SL."Document No.", SL."Line No.");
@@ -3658,6 +3658,46 @@ codeunit 50055 AmazonHelper
     begin
         PriceListLineArchive.SetRange("Price List Code", PriceListCode);
         PriceListLineArchive.DeleteAll();
+    end;
+
+    procedure MarkPriceListForSend(PriceListCode: Code[20])
+    var
+        MarginApproval: Record "Margin Approval";
+    begin
+        MarginApproval.SetRange("Source Type", MarginApproval."Source Type"::"Price Book");
+        MarginApproval.SetRange("Source No.", PriceListCode);
+        MarginApproval.SetRange(Status, MarginApproval.Status::Waiting);
+        if MarginApproval.FindSet(true) then
+            repeat
+                MarginApproval.Validate(Status, MarginApproval.Status::New);
+                MarginApproval.Modify(true);
+            until MarginApproval.Next() = 0;
+    end;
+
+    procedure MarkSalesOrderForSend(SalesOrderNo: Code[20])
+    var
+        MarginApproval: Record "Margin Approval";
+    begin
+        MarginApproval.SetRange("Source Type", MarginApproval."Source Type"::Sales);
+        MarginApproval.SetRange("Source No.", SalesOrderNo);
+        MarginApproval.SetRange(Status, MarginApproval.Status::Waiting);
+        if MarginApproval.FindSet(true) then
+            repeat
+                MarginApproval.Validate(Status, MarginApproval.Status::New);
+                MarginApproval.Modify(true);
+            until MarginApproval.Next() = 0;
+    end;
+
+    procedure MarkAllCommentReady()
+    var
+        MarginApproval: Record "Margin Approval";
+    begin
+        MarginApproval.SetRange(Status, MarginApproval.Status::WaitingComment);
+        if MarginApproval.FindSet(true) then
+            repeat
+                MarginApproval.Validate(Status, MarginApproval.Status::ReadyComment);
+                MarginApproval.Modify(true);
+            until MarginApproval.Next() = 0;
     end;
 
 

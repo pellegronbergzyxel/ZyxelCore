@@ -184,6 +184,22 @@ page 50118 "Margin Approvals"
 
         area(Processing)
         {
+            action(readyformarginapprovalcomment)
+               {
+                Caption = 'Mark lines with comment ready for approval';
+                Image = SendApprovalRequest;
+                Promoted = true;
+                PromotedIsBig = true;
+                PromotedCategory = New;
+
+                trigger OnAction()
+                var
+                    Helper: codeunit AmazonHelper;
+
+                begin
+                    Helper.MarkAllCommentReady();
+                end;
+            }
 
             action(Update)
             {
