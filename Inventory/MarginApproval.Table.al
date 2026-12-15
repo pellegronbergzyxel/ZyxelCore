@@ -535,6 +535,34 @@ table 50071 "Margin Approval"
     end;
 
 
+     procedure SetRejectedpricebookline(marginapproval: Record "Margin Approval")
+    var
+        pricelist: record "Price List Line";
+        SalesLine: Record "Sales Line";
+    begin
+        if (marginapproval.Status = marginapproval.Status::Rejected) and 
+          (marginapproval."Source Type" = marginapproval."Source Type"::"Price Book") then begin
+            pricelist.setrange("Price List Code", rec."Source No.");
+            pricelist.setrange("Line No.", marginapproval."Source Line No.");
+            pricelist.SetRange("Asset No.", marginapproval."Item No.");
+            if pricelist.FindSet() then begin
+                pricelist.delete(true);
+            end
+        end;
+        if (marginapproval.Status = marginapproval.Status::rejected) and (marginapproval."Source Type" = marginapproval."Source Type"::Sales) then begin
+            SalesLine.setrange("Document Type", SalesLine."Document Type"::Order);
+            Salesline.setrange("Document No.", marginapproval."Source No.");
+            Salesline.setrange("Line No.", marginapproval."Source Line No.");
+            Salesline.setrange(MarginApprovalEntryNo, marginapproval."Entry No.");
+            if Salesline.FindSet() then begin
+                Salesline.MarginApprovalSOStatus := Salesline.MarginApprovalSOStatus::Rejected;
+                Salesline.Modify(false);
+            end
+        end;
+    end;
+
+
+
     procedure forceapproval(marginapproval: Record "Margin Approval")
     var
         UserSetup: Record "User Setup";

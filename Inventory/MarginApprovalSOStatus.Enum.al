@@ -27,12 +27,12 @@ enum 50007 MarginApprovalSOStatus
     value(4; WaitingComment)
     {
         // pricelist/saleslines is waiting on comment for approval
-        Caption = 'WaitingCommnet';
+        Caption = 'WaitingComment';
     }
     value(5; ReadyComment)
     {
-        // pricelist/saleslines is waiting on comment for approval
-        Caption = 'WaitingCommnet';
+        // pricelist/saleslines is ready to send for approval
+        Caption = 'ReadyComment';
     }
     value(6; WaitingApproval)
     {

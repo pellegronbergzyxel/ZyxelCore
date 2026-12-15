@@ -93,10 +93,13 @@ xmlport 50011 "HQ Margin Approval Response"
                 MarginApp.Status := MarginApproval.Status;
                 MarginApp.requeststatus := MarginApproval.requeststatus;
                 MarginApp.Modify(true);
-                if MarginApp.Status = MarginApp.Status::Approved then begin
-                    if MarginApp."Source Type" = MarginApp."Source Type"::"Price Book" then
+                Case MarginApp.Status OF
+                    MarginApp.Status::Approved:
                         MarginApp.Setapprovedpricebookline(MarginApproval);
+                        MarginApp.Status::Rejected:
+                        MarginApp.SetRejectedpricebookline(MarginApproval);
                 end;
+
 
             until MarginApproval.Next() = 0;
     end;
