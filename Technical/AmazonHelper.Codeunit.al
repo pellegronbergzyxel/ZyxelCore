@@ -2608,6 +2608,7 @@ codeunit 50055 AmazonHelper
         outStr: OutStream;
         inStr: InStream;
         filename: text;
+        tempQty: Integer;
         MarginApproval: record "Margin Approval";
     begin
         glsetup.get();
@@ -2634,23 +2635,30 @@ codeunit 50055 AmazonHelper
                 margin_info.add('entry_no', MarginApproval."Entry No.");
                 margin_info.add('part_number', MarginApproval."Item No.");
                 tempcurr := '';
+                tempQty := 0;
                 case MarginApproval."Source Type" of
                     MarginApproval."Source Type"::Sales:
                         begin
-                            if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source Line No.") then
-                                tempcurr := Salesline."Currency Code"
+                            if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source Line No.") then begin
+                                tempcurr := Salesline."Currency Code";
+                                tempQty := round(Salesline.Quantity, 1, '>');
+                        end;
                         end;
                     MarginApproval."Source Type"::"Price Book":
                         begin
-                            if Priceline.get(MarginApproval."Source No.", MarginApproval."Source Line No.") then
+                            if Priceline.get(MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
                                 tempcurr := Priceline."Currency Code";
+                                tempQty := 1;
+                            end;
                         end;
                 end;
                 if tempcurr = '' then
                     tempcurr := glsetup."LCY Code";
                 margin_info.add('currency', tempcurr);
+                margin_info.add('qty', tempQty);
                 margin_info.add('selling_price', MarginApproval."Unit Price");
                 margin_info.Add('comment', MarginApproval."User Comment");
+                //qty
                 margin_infoArray.add(margin_info);
             until marginapproval.next = 0;
             // loop >>
@@ -2724,7 +2732,6 @@ codeunit 50055 AmazonHelper
         margin_info.add('currency', tempcurr);
         margin_info.add('selling_price', MarginApproval."Unit Price");
         margin_info.add('qty', tempqty);
-
         margin_info.Add('comment', MarginApproval."User Comment");
         margin_infoArray.add(margin_info);
         // loop >>
