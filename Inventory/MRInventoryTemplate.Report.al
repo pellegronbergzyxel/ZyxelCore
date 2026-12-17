@@ -320,7 +320,7 @@ Report 50098 "MR Inventory Template"
 
     trigger OnPreReport()
     begin
-        //11-12-2026 BK #606217
+        //17-12-2026 BK #606217
         //AgingCode := '0-180';
         AgingCode := '0-730';
         if not BlockExcelInventory then begin
@@ -413,8 +413,8 @@ Report 50098 "MR Inventory Template"
         FilenameServer: Text;
         ShowSummedUpAs: Option Item,Location;
         skipcreate: boolean;
-
-    local procedure CreateItemLedgerEntryTemp(pItemNo: Code[20]; pLocationCode: Code[10]; pDivisionCode: Code[10]; pPostingDate: Date; pQuantity: Decimal; pLineCostAmount: Decimal; pLineCostAmountGL: Decimal; pEntryType: Enum "Item Ledger Document Type")
+    // 11-12-2026 BK #606217606217
+    local procedure CreateItemLedgerEntryTemp(pItemNo: Code[20]; pLocationCode: Code[10]; pDivisionCode: Code[20]; pPostingDate: Date; pQuantity: Decimal; pLineCostAmount: Decimal; pLineCostAmountGL: Decimal; pEntryType: Enum "Item Ledger Document Type")
     var
         AgiCode: Code[10];
     begin
