@@ -29,6 +29,7 @@ codeunit 50087 "Zyxel General Event"
         marginapproval.setrange("Source No.", rec."Price List Code");
         marginapproval.setrange("Source Line No.", rec."Line No.");
         marginapproval.setrange("Item No.", rec."Asset No.");
+        marginapproval.setfilter(Status,'<>%1&<>%2',marginapproval.Status::Approved,marginapproval.Status::Rejected);
         marginapproval.DeleteAll(true);
     end;
 

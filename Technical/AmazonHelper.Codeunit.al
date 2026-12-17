@@ -2833,9 +2833,9 @@ codeunit 50055 AmazonHelper
         MarginApproval: record "Margin Approval";
         x: integer;
     begin
-        if PriceListLine."Amount Type" =  PriceListLine."Amount Type"::Discount then 
+        if PriceListLine."Amount Type" = PriceListLine."Amount Type"::Discount then
             exit;
-            
+
         salessetup.get();
         if MarginApproval.MarginApprovalActive() and MarginItemShouldApproves(PriceListLine."Product No.") then begin
             MarginApproval.setrange("Source Type", MarginApproval."Source Type"::"Price Book");
@@ -2882,7 +2882,7 @@ codeunit 50055 AmazonHelper
                             MarginApproval.Status := MarginApproval.Status::New
                         else
                             MarginApproval.Status := MarginApproval.Status::Waiting;
-
+                        MarginApproval."User Name" := UserId;
                         MarginApproval.requeststatus := MarginApproval.requeststatus::new;
                         MarginApproval.Validate("Customer No.", PriceListLine."Assign-to No.");
                         MarginApproval.Validate("Item No.", PriceListLine."Product No.");
@@ -2965,6 +2965,19 @@ codeunit 50055 AmazonHelper
         x: integer;
     begin
         checkandSetMarginApproval(PriceListLine, IsHandled, false);
+    end;
+
+
+    [EventSubscriber(ObjectType::Table, Database::"Price List Line", 'OnAfterModifyEvent', '', false, false)]
+    local procedure OnAfterModifyEvent(var Rec: Record "Price List Line"; var xRec: Record "Price List Line"; RunTrigger: Boolean)
+    var
+        salessetup: Record "Sales & Receivables Setup";
+        MarginApproval: record "Margin Approval";
+        x: integer;
+        tempboolean: Boolean;
+    begin
+        if rec."Unit Price" <> xRec."Unit Price" then
+            checkandSetMarginApproval(rec, tempboolean, false);
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Price List Line", 'OnAfterValidateEvent', 'Status', false, false)]
@@ -3520,6 +3533,9 @@ codeunit 50055 AmazonHelper
         SL2: Record "Sales Line";
         item: record item;
     begin
+
+        if sl."Unit Price" = 0 then
+            exit(false);
         salessetups.get();
         if salessetups."Margin Approval" <> salessetups."Margin Approval"::OrdersAndPricelist then
             exit(false);
@@ -3647,6 +3663,7 @@ codeunit 50055 AmazonHelper
                     // Set primary key explicitly
                     PriceListLine."Price List Code" := PriceListLineArchive."Price List Code";
                     PriceListLine."Line No." := PriceListLineArchive."Line No.";
+                    PriceListLine.status := PriceListLine.Status::Draft;
 
                     PriceListLine.Insert(true);
                 end;
@@ -3706,7 +3723,34 @@ codeunit 50055 AmazonHelper
             until MarginApproval.Next() = 0;
     end;
 
+    Procedure reRunIsApprovedreplyHQ(var Marginapproval: Record "Margin Approval")
+    var
+    begin
+        case UpperCase(MarginApproval.IsApproved) of
+            'C':
+                MarginApproval.Status := MarginApproval.Status::WaitingComment;
+            'N':
+                begin
+                    MarginApproval.Status := MarginApproval.Status::Rejected;
+                    MarginApproval.requeststatus := MarginApproval.requeststatus::RejectedPrice;
+                end;
+            'Y':
+                begin
+                    MarginApproval.Status := MarginApproval.Status::Approved;
+                    MarginApproval.requeststatus := MarginApproval.requeststatus::closed;
 
+                end;
+        end;
+        Marginapproval.Modify(false);
+        Case Marginapproval.Status OF
+            Marginapproval.Status::Approved:
+                Marginapproval.Setapprovedpricebookline(MarginApproval);
+            Marginapproval.Status::Rejected:
+                Marginapproval.SetRejectedpricebookline(MarginApproval);
+        end;
+
+
+    end;
 
     var
         ZyxelApitype: enum zyxelApitype;

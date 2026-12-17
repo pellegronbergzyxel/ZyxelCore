@@ -35,16 +35,16 @@ table 50071 "Margin Approval"
             begin
                 "Status Date" := CurrentDateTime();
 
-                if Status = Status::Approved then begin
-                    MarginApp.SetRange("Approved by Entry No.", "Entry No.");
-                    if MarginApp.FindSet() then
-                        repeat
-                            MarginApp.Status := Status;
-                            MarginApp."Status Date" := "Status Date";
-                            MarginApp."Below Margin" := "Below Margin";
-                            MarginApp."Approved/Rejected by" := "Approved/Rejected by";
-                        until MarginApp.Next() = 0;
-                end
+                // if Status = Status::Approved then begin
+                //     MarginApp.SetRange("Approved by Entry No.", "Entry No.");
+                //     if MarginApp.FindSet() then
+                //         repeat
+                //             MarginApp.Status := Status;
+                //             MarginApp."Status Date" := "Status Date";
+                //             MarginApp."Below Margin" := "Below Margin";
+                //             MarginApp."Approved/Rejected by" := "Approved/Rejected by";
+                //         until MarginApp.Next() = 0;
+                // end
             end;
         }
         field(6; "User Name"; Code[50])
@@ -133,7 +133,10 @@ table 50071 "Margin Approval"
         {
             Caption = 'is_low_margin reply';
         }
-
+        field(26;IsApproved; text[10])
+{
+            Caption = 'IsApproved HQ';
+        }
 
     }
     keys
