@@ -30,21 +30,8 @@ table 50071 "Margin Approval"
         {
             Caption = 'Status';
             trigger OnValidate()
-            var
-                MarginApp: Record "Margin Approval";
             begin
                 "Status Date" := CurrentDateTime();
-
-                // if Status = Status::Approved then begin
-                //     MarginApp.SetRange("Approved by Entry No.", "Entry No.");
-                //     if MarginApp.FindSet() then
-                //         repeat
-                //             MarginApp.Status := Status;
-                //             MarginApp."Status Date" := "Status Date";
-                //             MarginApp."Below Margin" := "Below Margin";
-                //             MarginApp."Approved/Rejected by" := "Approved/Rejected by";
-                //         until MarginApp.Next() = 0;
-                // end
             end;
         }
         field(6; "User Name"; Code[50])
@@ -133,8 +120,8 @@ table 50071 "Margin Approval"
         {
             Caption = 'is_low_margin reply';
         }
-        field(26;IsApproved; text[10])
-{
+        field(26; IsApproved; text[10])
+        {
             Caption = 'IsApproved HQ';
         }
 
@@ -263,7 +250,7 @@ table 50071 "Margin Approval"
                 SalesLine."No.",
                 SalesLine."Currency Code",
                 SalesLine."Unit Price",
-                MarginApp.GetEntryNo(PriceLine."Price List Code", PriceLine."Line No."),false);  // Get the Entry no. from the price book, so it will be visible where it original was approved from.
+                MarginApp.GetEntryNo(PriceLine."Price List Code", PriceLine."Line No."), false);  // Get the Entry no. from the price book, so it will be visible where it original was approved from.
     end;
 
     procedure MarginApproved(pSourcetype: Enum "Margin Approval Type"; pDocumentType: Enum "Sales Document Type"; pSourceNo: Code[20]; pSourceLineNo: Integer; pCustNo: Code[20]; pItemNo: Code[20]; pCurrCode: Code[20]; pUnitPrice: Decimal; pEntryNo: Integer; Send: Boolean) rValue: Boolean
@@ -293,10 +280,10 @@ table 50071 "Margin Approval"
                     MarginApp."Approved/Rejected by" := MarginApp2."Approved/Rejected by";
                     MarginApp."Approved by Entry No." := pEntryNo;
                 end else
-                if send then 
-                    MarginApp.Validate(Status, MarginApp.Status::new)
-                    else 
-                    MarginApp.Validate(Status, MarginApp.Status::Waiting);
+                    if send then
+                        MarginApp.Validate(Status, MarginApp.Status::new)
+                    else
+                        MarginApp.Validate(Status, MarginApp.Status::Waiting);
                 MarginApp.Insert(true);
             end else begin
                 if (MarginApp."Item No." <> pItemNo) OR
@@ -510,7 +497,7 @@ table 50071 "Margin Approval"
         pricelist: record "Price List Line";
         SalesLine: Record "Sales Line";
     begin
-        if (marginapproval.Status = marginapproval.Status::Approved) and 
+        if (marginapproval.Status = marginapproval.Status::Approved) and
           (marginapproval."Source Type" = marginapproval."Source Type"::"Price Book") then begin
 
             pricelist.setrange("Price List Code", rec."Source No.");
@@ -538,12 +525,12 @@ table 50071 "Margin Approval"
     end;
 
 
-     procedure SetRejectedpricebookline(marginapproval: Record "Margin Approval")
+    procedure SetRejectedpricebookline(marginapproval: Record "Margin Approval")
     var
         pricelist: record "Price List Line";
         SalesLine: Record "Sales Line";
     begin
-        if (marginapproval.Status = marginapproval.Status::Rejected) and 
+        if (marginapproval.Status = marginapproval.Status::Rejected) and
           (marginapproval."Source Type" = marginapproval."Source Type"::"Price Book") then begin
             pricelist.setrange("Price List Code", rec."Source No.");
             pricelist.setrange("Line No.", marginapproval."Source Line No.");

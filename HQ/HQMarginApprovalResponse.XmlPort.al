@@ -93,6 +93,7 @@ xmlport 50011 "HQ Margin Approval Response"
                 MarginApp.requeststatusDT := CurrentDateTime;
                 MarginApp.Status := MarginApproval.Status;
                 MarginApp.requeststatus := MarginApproval.requeststatus;
+                MarginApp.IsApproved := MarginApproval.IsApproved;
                 MarginApp.Modify(true);
                 Case MarginApp.Status OF
                     MarginApp.Status::Approved:

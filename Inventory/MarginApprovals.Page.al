@@ -86,16 +86,17 @@ page 50118 "Margin Approvals"
                     Visible = true;
                     ToolTip = 'Specifies the customer number associated with the margin approval request.';
                 }
+                field("Customer Name"; CustomerName)
+                {
+                    Caption = 'Customer Name';
+                    Editable = false;
+                    Visible = true;
+                    ToolTip = 'Specifies the name of the customer associated with the margin approval request.';
+                }
                 field("Currency Code"; Rec."Currency Code")
                 {
                     Visible = true;
                     Editable = false;
-                }
-                field("Customer Name"; Rec."Customer Name")
-                {
-                    Editable = false;
-                    Visible = false;
-                    ToolTip = 'Specifies the name of the customer associated with the margin approval request.';
                 }
                 field("Item No."; Rec."Item No.")
                 {
@@ -382,13 +383,27 @@ page 50118 "Margin Approvals"
     trigger OnAfterGetRecord()
     begin
         SetActions();
+        SetCustomerName();
     end;
 
     var
         EnterUserCommentEnabled: Boolean;
+        CustomerName: Text[100];
 
     procedure SetActions()
     begin
         EnterUserCommentEnabled := Rec.UserCommentEnabled();
+    end;
+
+    local procedure SetCustomerName()
+    var
+        Customer: Record Customer;
+    begin
+        CustomerName := '';
+        if Rec."Customer No." = '' then
+            exit;
+        Customer.SetLoadFields(Name);
+        if Customer.Get(Rec."Customer No.") then
+            CustomerName := Customer.Name;
     end;
 }
