@@ -115,6 +115,11 @@ page 50118 "Margin Approvals"
                     Editable = false;
                     ToolTip = 'Specifies the description of the item associated with the margin approval request.';
                 }
+                field(IsApproved; Rec.IsApproved)
+                {
+                    Visible = true;
+                    Editable = istest;
+                }
                 field("User Comment"; Rec."User Comment")
                 {
                     Visible = true;
@@ -184,6 +189,22 @@ page 50118 "Margin Approvals"
 
         area(Processing)
         {
+            action(readyformarginapprovalcomment)
+            {
+                Caption = 'Mark lines with comment ready for approval';
+                Image = SendApprovalRequest;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
+
+                trigger OnAction()
+                var
+                    Helper: codeunit AmazonHelper;
+
+                begin
+                    Helper.MarkAllCommentReady();
+                end;
+            }
 
             action(Update)
             {
@@ -214,7 +235,9 @@ page 50118 "Margin Approvals"
             {
                 Caption = 'Run ALL margin check API';
                 Image = UpdateDescription;
-
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
 
                 trigger OnAction()
                 var
@@ -243,6 +266,9 @@ page 50118 "Margin Approvals"
             {
                 Caption = 'Run All Price approval API';
                 Image = UpdateDescription;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
 
 
                 trigger OnAction()
@@ -270,11 +296,13 @@ page 50118 "Margin Approvals"
                 end;
             }
 
-              action(testallSalesordercheck)
+            action(testallSalesordercheck)
             {
                 Caption = 'Run all Salesorder approval API';
                 Image = UpdateDescription;
-
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
 
                 trigger OnAction()
                 var
@@ -304,7 +332,9 @@ page 50118 "Margin Approvals"
                 Caption = 'Force approval';
                 Image = Approval;
                 ApplicationArea = all;
-
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
                 trigger OnAction()
                 var
 
@@ -314,13 +344,39 @@ page 50118 "Margin Approvals"
                     //rec.Setapprovedpricebookline(rec);
                 end;
             }
+            action(Rerunisapproved)
+            {
+                Caption = 'Run Is approved from HQ again';
+                Image = Approval;
+                ApplicationArea = all;
+                Promoted = true;
+                PromotedCategory = Process;
+                PromotedIsBig = true;
+                trigger OnAction()
+                var
+                    amazonhelper: Codeunit AmazonHelper;
 
+                begin
+                    amazonhelper.reRunIsApprovedreplyHQ(rec);
+                end;
+            }
         }
     }
+    var
+        istest: boolean;
+
+    trigger OnInit()
+    var
+        ServEnviron: record "Server Environment";
+    begin
+        istest := ServEnviron.TestEnvironment();
+    end;
+
 
     trigger OnOpenPage()
     begin
         SetActions();
+
     end;
 
     trigger OnAfterGetRecord()

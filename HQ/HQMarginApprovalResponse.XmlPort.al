@@ -21,18 +21,19 @@ xmlport 50011 "HQ Margin Approval Response"
                     MinOccurs = Once;
                     MaxOccurs = Once;
                 }
-                textelement(IsApproved)
+                
+                  fieldelement(IsApproved; MarginApproval.IsApproved)
                 {
                     XmlName = 'Is_Approved';
                     MinOccurs = Once;
                     MaxOccurs = Once;
-
-                    trigger OnAfterAssignVariable()
+//OnAfterAssignVariable()
+                    trigger OnAfterAssignField()
                     begin
                         MarginApproval.requeststatusDT := CurrentDateTime;
-                        case UpperCase(IsApproved) of
+                        case UpperCase(MarginApproval.IsApproved) of
                             'C':
-                                MarginApproval.Status := MarginApproval.Status::"Waiting for User Comment";
+                                MarginApproval.Status := MarginApproval.Status::WaitingComment;
                             'N':
                                 begin
                                     MarginApproval.Status := MarginApproval.Status::Rejected;
@@ -93,10 +94,13 @@ xmlport 50011 "HQ Margin Approval Response"
                 MarginApp.Status := MarginApproval.Status;
                 MarginApp.requeststatus := MarginApproval.requeststatus;
                 MarginApp.Modify(true);
-                if MarginApp.Status = MarginApp.Status::Approved then begin
-                    if MarginApp."Source Type" = MarginApp."Source Type"::"Price Book" then
-                        MarginApp.Setapprovedpricebookline(MarginApproval);
+                Case MarginApp.Status OF
+                    MarginApp.Status::Approved:
+                        MarginApp.Setapprovedpricebookline(MarginApp);
+                        MarginApp.Status::Rejected:
+                        MarginApp.SetRejectedpricebookline(MarginApp);
                 end;
+
 
             until MarginApproval.Next() = 0;
     end;

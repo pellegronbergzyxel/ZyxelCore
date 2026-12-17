@@ -70,6 +70,22 @@ pageextension 50018 "Sales Price List" extends "Sales Price List"
                         end;
                 end;
             }
+            Action(MarginApproval)
+            {
+                ApplicationArea = Basic, Suite;
+                Caption = 'Send for margin check';
+                Ellipsis = true;
+                Image = SendApprovalRequest;
+                Promoted = true;
+                PromotedCategory = Process;
+                trigger OnAction()
+                var
+                    amazonhelper: Codeunit AmazonHelper;
+                begin
+                    amazonhelper.MarkPriceListForSend(rec.Code);
+                end;
+
+            }
         }
     }
 

@@ -7,14 +7,12 @@ page 50036 "Marginal Approval Activities"
     PageType = CardPart;
     RefreshOnActivate = true;
 
-
     layout
     {
         area(content)
         {
             cuegroup(Approvals)
             {
-                //
                 ShowCaption = false;
                 field(AwaitingComments; AwaitingCom(false))
                 {
@@ -81,7 +79,7 @@ page 50036 "Marginal Approval Activities"
         MarginalApprovalPage: Page "Margin Approvals";
 
     begin
-        MarginalApproval.setfilter(status, '%1..', MarginalApproval.Status::"Waiting for Approval");
+        MarginalApproval.setfilter(status, '%1..', MarginalApproval.Status::WaitingComment);
         MarginalApproval.setrange(requeststatus, MarginalApproval.requeststatus::SendPrice);
         MarginalApproval.setfilter("User Comment", '<>%1', '');
         if not Show then
