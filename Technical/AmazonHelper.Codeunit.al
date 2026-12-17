@@ -2732,7 +2732,6 @@ codeunit 50055 AmazonHelper
         margin_info.add('currency', tempcurr);
         margin_info.add('selling_price', MarginApproval."Unit Price");
         margin_info.add('qty', tempqty);
-
         margin_info.Add('comment', MarginApproval."User Comment");
         margin_infoArray.add(margin_info);
         // loop >>
