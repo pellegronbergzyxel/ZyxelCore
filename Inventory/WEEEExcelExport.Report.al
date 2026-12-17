@@ -368,6 +368,8 @@ Report 50026 "WEEE Excel Export"
 
         ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption("Posting Date"), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption(Quantity), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
+        ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption("Item No."), false, '', true, false, false, '', ExcelBuf."cell type"::Text); //09-12-2026 BK #606898
+        ExcelBuf.AddColumn(recItem.FieldCaption(Description), false, '', true, false, false, '', ExcelBuf."cell type"::Text); //09-12-2026 BK #606898
         ExcelBuf.AddColumn(recItem.FieldCaption("Net Weight"), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn(recItem.FieldCaption("Net Weight") + lText001, false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn('WEEE Weight', false, '', true, false, false, '', ExcelBuf."cell type"::Text);
@@ -403,8 +405,6 @@ Report 50026 "WEEE Excel Export"
         ExcelBuf.AddColumn('Cloth Bag Weight', false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn('Cloth Bag Weight Total', false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption("Location Code"), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
-        ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption("Item No."), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
-        ExcelBuf.AddColumn(recItem.FieldCaption(Description), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn(lText003, false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn(recSalesShipHead.FieldCaption("Ship-to Country/Region Code"), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn("Item Ledger Entry".FieldCaption("Document Type"), false, '', true, false, false, '', ExcelBuf."cell type"::Text);
@@ -421,6 +421,8 @@ Report 50026 "WEEE Excel Export"
 
             ExcelBuf.AddColumn(pItemLedgerEntry."Posting Date", false, '', false, false, false, '', ExcelBuf."cell type"::Date);
             AddColumnDecimal(pItemLedgerEntry.Quantity, '#,###,##0');
+            ExcelBuf.AddColumn(pItemLedgerEntry."Item No.", false, '', false, false, false, '', ExcelBuf."cell type"::Text); //09-12-2026 BK #606898
+            ExcelBuf.AddColumn(recItem.Description, false, '', false, false, false, '', ExcelBuf."cell type"::Text); //09-12-2026 BK #606898
             AddColumnDecimal(recItem."Net Weight", '#,###,##0.000');
             AddColumnDecimal(recItem."Net Weight" * pItemLedgerEntry.Quantity, '#,###,##0.000');
             ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."cell type"::Text);
@@ -456,8 +458,6 @@ Report 50026 "WEEE Excel Export"
             ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."cell type"::Text);
             ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."cell type"::Text);
             ExcelBuf.AddColumn(pItemLedgerEntry."Location Code", false, '', false, false, false, '', ExcelBuf."cell type"::Text);
-            ExcelBuf.AddColumn(pItemLedgerEntry."Item No.", false, '', false, false, false, '', ExcelBuf."cell type"::Text);
-            ExcelBuf.AddColumn(recItem.Description, false, '', false, false, false, '', ExcelBuf."cell type"::Text);
             ExcelBuf.AddColumn(pItemLedgerEntry."Source No.", false, '', false, false, false, '', ExcelBuf."cell type"::Text);
             ExcelBuf.AddColumn(ShipToCountry, false, '', false, false, false, '', ExcelBuf."cell type"::Text);
             ExcelBuf.AddColumn(Format(pItemLedgerEntry."Document Type"), false, '', false, false, false, '', ExcelBuf."cell type"::Text);

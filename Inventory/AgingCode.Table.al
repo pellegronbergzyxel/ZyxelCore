@@ -45,11 +45,10 @@ Table 50067 "Aging Code"
     var
         lAgingCode: Record "Aging Code";
     begin
-        //>> 23-07-18 ZY-LD 001
         if pDueDays < 0 then
             pDueDays := 0;
 
-        lAgingCode.SetRange(Code, pCode);  //<< 23-07-18 ZY-LD 001
+        lAgingCode.SetRange(Code, pCode);
         lAgingCode.SetFilter("Due Days", '..%1', pDueDays);
         if lAgingCode.FindLast then
             exit(lAgingCode."Aging Code");

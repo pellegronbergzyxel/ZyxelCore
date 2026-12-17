@@ -510,12 +510,10 @@ Page 50086 "VCK Delivery Document"
                     recCustomer: Record Customer;
                     CustomerCard: Page "Customer Card";
                 begin
-                    //>> 03-10-17 ZY-LD 001
                     recCustomer.SetFilter("No.", Rec."Sell-to Customer No.");
                     CustomerCard.SetTableview(recCustomer);
                     CustomerCard.Editable(false);
                     CustomerCard.RunModal;
-                    //<< 03-10-17 ZY-LD 001
                 end;
             }
             action(Location)
@@ -532,12 +530,10 @@ Page 50086 "VCK Delivery Document"
                     recLocaions: Record Location;
                     LocationCard: Page "Location Card";
                 begin
-                    //>> 03-10-17 ZY-LD 001
                     recLocaions.SetFilter(Code, Rec."Ship-to Code");
                     LocationCard.SetTableview(recLocaions);
                     LocationCard.Editable(false);
                     LocationCard.RunModal;
-                    //<< 03-10-17 ZY-LD 001
                 end;
             }
             action("Serial Numbers")
@@ -553,8 +549,6 @@ Page 50086 "VCK Delivery Document"
                 var
                     frmSerials: Page "VCK Delivery Document SNos";
                 begin
-                    //frmSerials.FilterByDeliveryDocument(Rec."No.");
-                    //frmSerials.RUNMODAL;
                 end;
             }
             action("Co&mments")
@@ -637,8 +631,8 @@ Page 50086 "VCK Delivery Document"
                     Change.InitReport(
                       Rec."No.",
                       Rec."Warehouse Status",
-                      Rec."Document Status",  // 18-11-19 ZY-LD 010
-                      true);  // 23-08-22 ZY-LD 017
+                      Rec."Document Status",
+                      true);
                     Change.Run;
                     CurrPage.Update;
                 end;
@@ -727,7 +721,7 @@ Page 50086 "VCK Delivery Document"
 
                     trigger OnAction()
                     begin
-                        Rec.CreateSalesInvoice(false);  // 15-11-19 ZY-LD 014
+                        Rec.CreateSalesInvoice(false);
                     end;
                 }
                 action("Create and Post Invoice")
@@ -738,7 +732,7 @@ Page 50086 "VCK Delivery Document"
 
                     trigger OnAction()
                     begin
-                        Rec.CreateSalesInvoice(true);  // 15-11-19 ZY-LD 014
+                        Rec.CreateSalesInvoice(true);
                     end;
                 }
             }
@@ -792,7 +786,7 @@ Page 50086 "VCK Delivery Document"
 
                     trigger OnAction()
                     begin
-                        Rec.PrintSerialNo(Rec."No.");  // 18-11-19 ZY-LD 014
+                        Rec.PrintSerialNo(Rec."No.");
                     end;
                 }
             }
@@ -842,11 +836,10 @@ Page 50086 "VCK Delivery Document"
         //>> 01-04-19 ZY-LD 006
         if not recCountryShip.Get(Rec."Ship-to Country/Region Code") then;
 
-        if recAutoSetup.Get() then  // 29-03-22 ZY-LD 016
+        if recAutoSetup.Get() then
             ReleaseEnabled := (Rec."Document Status" <> Rec."document status"::Released) and
                               recAutoSetup."Release Deliver Document" and  // 29-03-22 ZY-LD 016
                               ((CurrentDatetime() < recCountryShip."Block DD Release from") or (recCountryShip."Block DD Release from" = 0DT));
-        //<< 01-04-19 ZY-LD 006
 
         ChangePickingDateEnabled :=
           (Rec."Document Type" = Rec."document type"::Sales) and
