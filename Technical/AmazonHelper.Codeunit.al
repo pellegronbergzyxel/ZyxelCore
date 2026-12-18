@@ -2375,14 +2375,14 @@ codeunit 50055 AmazonHelper
         margin_infoArray.add(margin_info);
         // loop >>
         totalDoc.add('margincheck', margin_infoArray);
-        // totalDoc.add('fulfillment', fulfillment);
+
         totalDoc.WriteTo(totextvar);
         // Save the data of the InStream as a file.
         if (Marginsetup.testmode) and GuiAllowed then begin
             TempBlob.CreateOutStream(outStr, TextEncoding::UTF8);
             outStr.WriteText(totextvar);
             TempBlob.CreateInStream(inStr, TextEncoding::UTF8);
-            fileName := 'Shopify_postfulfillment.txt';
+            fileName := 'Margin_Check.txt';
             File.DownloadFromStream(inStr, 'Export', '', '', fileName);
         end;
         exit(totextvar);
@@ -2579,14 +2579,13 @@ codeunit 50055 AmazonHelper
         margin_infoArray.add(margin_info);
         // loop >>
         totalDoc.add('priceapprovereq', margin_infoArray);
-        // totalDoc.add('fulfillment', fulfillment);
         totalDoc.WriteTo(totextvar);
         // Save the data of the InStream as a file.
         if (Marginsetup.testmode) and GuiAllowed then begin
             TempBlob.CreateOutStream(outStr, TextEncoding::UTF8);
             outStr.WriteText(totextvar);
             TempBlob.CreateInStream(inStr, TextEncoding::UTF8);
-            fileName := 'Shopify_postfulfillment.txt';
+            fileName := 'Margin_approval.txt';
             File.DownloadFromStream(inStr, 'Export', '', '', fileName);
         end;
         exit(totextvar);
@@ -2642,7 +2641,7 @@ codeunit 50055 AmazonHelper
                             if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source Line No.") then begin
                                 tempcurr := Salesline."Currency Code";
                                 tempQty := round(Salesline.Quantity, 1, '>');
-                        end;
+                            end;
                         end;
                     MarginApproval."Source Type"::"Price Book":
                         begin
@@ -2663,14 +2662,14 @@ codeunit 50055 AmazonHelper
             until marginapproval.next = 0;
             // loop >>
             totalDoc.add('priceapprovereq', margin_infoArray);
-            // totalDoc.add('fulfillment', fulfillment);
+
             totalDoc.WriteTo(totextvar);
             // Save the data of the InStream as a file.
             if (Marginsetup.testmode) and GuiAllowed then begin
                 TempBlob.CreateOutStream(outStr, TextEncoding::UTF8);
                 outStr.WriteText(totextvar);
                 TempBlob.CreateInStream(inStr, TextEncoding::UTF8);
-                fileName := 'Shopify_postfulfillment.txt';
+                fileName := 'Margin_approval.txt';
                 File.DownloadFromStream(inStr, 'Export', '', '', fileName);
             end;
         end;
@@ -2718,13 +2717,15 @@ codeunit 50055 AmazonHelper
                 begin
                     if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source Line No.") then begin
                         tempcurr := Salesline."Currency Code";
-                        tempqty := Salesline.Quantity;
+                        tempQty := round(Salesline.Quantity, 1, '>');
                     end;
+
                 end;
             MarginApproval."Source Type"::"Price Book":
                 begin
                     if Priceline.get(MarginApproval."Source No.", MarginApproval."Source Line No.") then
                         tempcurr := Priceline."Currency Code";
+                        tempqty := 1;
                 end;
         end;
         if tempcurr = '' then
@@ -2736,14 +2737,13 @@ codeunit 50055 AmazonHelper
         margin_infoArray.add(margin_info);
         // loop >>
         totalDoc.add('orderapprovereq', margin_infoArray);
-        // totalDoc.add('fulfillment', fulfillment);
         totalDoc.WriteTo(totextvar);
         // Save the data of the InStream as a file.
         if (Marginsetup.testmode) and GuiAllowed then begin
             TempBlob.CreateOutStream(outStr, TextEncoding::UTF8);
             outStr.WriteText(totextvar);
             TempBlob.CreateInStream(inStr, TextEncoding::UTF8);
-            fileName := 'Shopify_postfulfillment.txt';
+            fileName := 'Margin_approval.txt';
             File.DownloadFromStream(inStr, 'Export', '', '', fileName);
         end;
         exit(totextvar);
@@ -2799,13 +2799,14 @@ codeunit 50055 AmazonHelper
                         begin
                             if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source Line No.") then begin
                                 tempcurr := Salesline."Currency Code";
-                                tempqty := Salesline.Quantity;
+                                tempQty := round(Salesline.Quantity, 1, '>');
                             end;
                         end;
                     MarginApproval."Source Type"::"Price Book":
                         begin
                             if Priceline.get(MarginApproval."Source No.", MarginApproval."Source Line No.") then
                                 tempcurr := Priceline."Currency Code";
+                                    tempqty := 1;
                         end;
                 end;
                 if tempcurr = '' then
@@ -2819,7 +2820,6 @@ codeunit 50055 AmazonHelper
             until MarginApproval.next = 0;
             // loop >>
             totalDoc.add('orderapprovereq', margin_infoArray);
-            // totalDoc.add('fulfillment', fulfillment);
             totalDoc.WriteTo(totextvar);
             // Save the data of the InStream as a file.
             if (Marginsetup.testmode) and GuiAllowed then begin
@@ -2869,7 +2869,7 @@ codeunit 50055 AmazonHelper
                         PriceListLine.Status := PriceListLine.Status::WaitingApproval;
                         IsHandled := true;
                     end else begin
-                        PriceListLine.Status := PriceListLine.Status::Active;
+                       // PriceListLine.Status := PriceListLine.Status::Active;
                         IsHandled := true;
                     end;
                 end else begin
@@ -2900,7 +2900,7 @@ codeunit 50055 AmazonHelper
                         IsHandled := true;
                         PriceListLine.modify(false);//temp
                     end else begin
-                        PriceListLine.Status := PriceListLine.Status::Active;
+                     //   PriceListLine.Status := PriceListLine.Status::Active;
                         IsHandled := true;
                         PriceListLine.modify(false);//temp
                     end;
