@@ -875,9 +875,10 @@ Table 50041 "VCK Delivery Document Header"
 
     trigger OnModify()
     begin
+        // 06-12-2026 BK #604397
         //>> 31-01-20 ZY-LD 009
-        if "Warehouse Status" = "warehouse status"::Delivered then
-            DeleteActionCodes;
+        // if "Warehouse Status" = "warehouse status"::Delivered then
+        //     DeleteActionCodes;
         //<< 31-01-20 ZY-LD 009
     end;
 

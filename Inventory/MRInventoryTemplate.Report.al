@@ -320,7 +320,9 @@ Report 50098 "MR Inventory Template"
 
     trigger OnPreReport()
     begin
-        AgingCode := '0-180';
+        //17-12-2026 BK #606217
+        //AgingCode := '0-180';
+        AgingCode := '0-730';
         if not BlockExcelInventory then begin
             MakeExcelHead;
             MakeExcelHeadColumn;
@@ -411,8 +413,8 @@ Report 50098 "MR Inventory Template"
         FilenameServer: Text;
         ShowSummedUpAs: Option Item,Location;
         skipcreate: boolean;
-
-    local procedure CreateItemLedgerEntryTemp(pItemNo: Code[20]; pLocationCode: Code[10]; pDivisionCode: Code[10]; pPostingDate: Date; pQuantity: Decimal; pLineCostAmount: Decimal; pLineCostAmountGL: Decimal; pEntryType: Enum "Item Ledger Document Type")
+    // 11-12-2026 BK #606217606217
+    local procedure CreateItemLedgerEntryTemp(pItemNo: Code[20]; pLocationCode: Code[10]; pDivisionCode: Code[20]; pPostingDate: Date; pQuantity: Decimal; pLineCostAmount: Decimal; pLineCostAmountGL: Decimal; pEntryType: Enum "Item Ledger Document Type")
     var
         AgiCode: Code[10];
     begin
@@ -677,7 +679,8 @@ Report 50098 "MR Inventory Template"
             ExcelBuf.AddColumn(pItemLedgerEntry."Remaining Quantity", false, '', false, false, false, '##,###,##0.00', ExcelBuf."cell type"::Number);
             ExcelBuf.AddColumn(pItemLedgerEntry."Invoiced Quantity" - pItemLedgerEntry."Remaining Quantity", false, '', false, false, false, '##,###,##0.00', ExcelBuf."cell type"::Number);
         end;
-        ExcelBuf.AddColumn(pItemLedgerEntry."Posting Date", false, '', false, false, false, '', ExcelBuf."cell type"::Text);
+        //09-12-2026 BK #606217
+        ExcelBuf.AddColumn(Format(pItemLedgerEntry."Posting Date", 0, '<Day,2>-<Month,2>-<Year4>'), false, '', false, false, false, '', ExcelBuf."cell type"::Text);
         ExcelBuf.AddColumn(CalcDueDate(BaseDate - pItemLedgerEntry."Posting Date"), false, '', false, false, false, '', ExcelBuf."cell type"::Number);
         ExcelBuf.AddColumn(recAgingCode.GetAgingCode(AgingCode, CalcDueDate(BaseDate - pItemLedgerEntry."Posting Date")), false, '', false, false, false, '', ExcelBuf."cell type"::Text);  // 23-07-18 ZY-LD 001
         ExcelBuf.AddColumn('', false, '', true, false, false, '', ExcelBuf."cell type"::Text);

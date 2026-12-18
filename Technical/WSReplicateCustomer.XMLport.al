@@ -5,6 +5,15 @@ xmlport 50036 "WS Replicate Customer"
     FormatEvaluate = Xml;
     UseDefaultNamespace = true;
 
+    //07-12-2026 BK #605417
+    Permissions =
+        Tabledata "VAT posting setup" = RIMD,
+        Tabledata "VAT Business posting group" = RIMD,
+        Tabledata "Customer posting group" = RIMD,
+        Tabledata "General posting setup" = RIMD,
+        Tabledata "Gen. business posting group" = RIMD,
+        Tabledata "Payment terms" = RIMD;
+
     schema
     {
         textelement(root)
@@ -1396,7 +1405,6 @@ xmlport 50036 "WS Replicate Customer"
                 until "Customer Posting Group".Next() = 0;
         end;
 
-        //ItalianDB := ZGT.CompanyNameIs(14);  // IT  // 28-02-24 ZY-LD Moved to the top.
 
         if "Payment Terms".FindSet() then
             repeat
