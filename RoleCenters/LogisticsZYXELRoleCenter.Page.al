@@ -45,6 +45,10 @@ Page 50219 "Logistics ZYXEL Role Center"
                 part(Control108; "Report Inbox Part")
                 {
                 }
+                part("Marginal Approval Activities"; "Marginal Approval Activities")
+                {
+                    ApplicationArea = Basic, Suite;
+                }
                 systempart(Control1901377608; MyNotes)
                 {
                 }

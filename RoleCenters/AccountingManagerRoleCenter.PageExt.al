@@ -1,5 +1,16 @@
 pageextension 50286 AccountingManagerRoleCenterZX extends "Accounting Manager Role Center"
 {
+    layout
+    {
+        addlast(Control1900724708)
+        {
+            part("Marginal Approval Activities"; "Marginal Approval Activities")
+            {
+                ApplicationArea = Basic, Suite;
+            }
+        }
+    }
+
     /*    layout
         {
             addfirst(Control1900724708)

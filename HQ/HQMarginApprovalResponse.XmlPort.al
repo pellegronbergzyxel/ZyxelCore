@@ -34,12 +34,12 @@ xmlport 50011 "HQ Margin Approval Response"
                         case UpperCase(MarginApproval.IsApproved) of
                             'C':
                                 MarginApproval.Status := MarginApproval.Status::WaitingComment;
-                            'N':
+                            'REJECTED':
                                 begin
                                     MarginApproval.Status := MarginApproval.Status::Rejected;
                                     MarginApproval.requeststatus := MarginApproval.requeststatus::RejectedPrice;
                                 end;
-                            'Y':
+                            'APPROVED':
                                 begin
                                     MarginApproval.Status := MarginApproval.Status::Approved;
                                     MarginApproval.requeststatus := MarginApproval.requeststatus::closed;

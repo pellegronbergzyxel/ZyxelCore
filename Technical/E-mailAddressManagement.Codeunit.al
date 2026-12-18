@@ -188,6 +188,28 @@ codeunit 50074 "E-mail Address Management"
             Error(Text001, pCode, lEmailAdd.TableCaption());
     end;
 
+    // Like CreateEmailWithBodytext2, but only to pRecipents: the e-mail address code's Recipients and BCC are not added.
+    procedure CreateEmailWithBodytextToRecipient(pCode: Code[10]; pRecipents: Text; pBodyText: Text; pLanguage: Code[10])
+    var
+        lEmailAdd: Record "E-mail address";
+    begin
+        Clear(EmailMsg);
+        SetStandardMergefields();
+
+        if pRecipents = '' then
+            Error('');
+
+        if lEmailAdd.Get(pCode) then begin
+            FindMailAccount(lEmailAdd."Sender Address");
+            if lEmailAdd."Show Variable Body Text in" = lEmailAdd."show variable body text in"::Buttom then
+                EmailMsg.Create('', InsertMergefields(AddSubject(pCode, pLanguage, lEmailAdd.Subject)), InsertMergefields(GetBodyText(pCode, pLanguage)) + InsertMergefields(pBodyText), lEmailAdd."Html Formatted")
+            else
+                EmailMsg.Create('', InsertMergefields(AddSubject(pCode, pLanguage, lEmailAdd.Subject)), InsertMergefields(pBodyText) + InsertMergefields(GetBodyText(pCode, pLanguage)), lEmailAdd."Html Formatted");
+            AddRecipient(pRecipents, 0);
+        end else
+            Error(Text001, pCode, lEmailAdd.TableCaption());
+    end;
+
     procedure CreateEmailWithAttachment(pCode: Code[10]; pLanguage: Code[10]; pRecipents: Text; var tempblob: codeunit "Temp Blob"; pFilename: Text)
     var
         lEmailAdd: Record "E-mail address";

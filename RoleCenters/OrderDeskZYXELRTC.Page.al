@@ -50,6 +50,10 @@ Page 50015 "Order Desk ZYXEL RTC"
                 {
                 }
                 */
+                part("Marginal Approval Activities"; "Marginal Approval Activities")
+                {
+                    ApplicationArea = Basic, Suite;
+                }
                 systempart(Control1901377608; MyNotes)
                 {
                 }
