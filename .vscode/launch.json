@@ -230,7 +230,7 @@
             //"startupCompany": "ZNet DK"
             "startupCompany": "ZyND DK"
         }, */
-        /*
+        
         { 
             "name": "Zyxel EMEA ZNet",
             "type": "al",
@@ -254,7 +254,7 @@
             "startupCompany": "ZNet DK"
             //"startupCompany": "ZNet FI"
             //"startupCompany": "ZNet UK"
-        }, */
+        }, 
           
         /*{
             "name": "Zyxel IT",
