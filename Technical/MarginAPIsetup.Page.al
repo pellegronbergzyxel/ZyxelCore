@@ -43,6 +43,14 @@ page 50150 "Margin API setup"
                 {
 
                 }
+                field("User Approval Mail Code"; Rec."User Approval Mail Code")
+                {
+                    ToolTip = 'Specifies the e-mail address code used for user approval mails.';
+                }
+                field("Rejected Mail Code"; Rec."Rejected Mail Code")
+                {
+                    ToolTip = 'Specifies the e-mail address code used for rejected mails.';
+                }
             }
         }
     }

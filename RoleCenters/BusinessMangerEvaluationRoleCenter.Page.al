@@ -20,6 +20,10 @@ pageextension 50204 BusinessManagerEvaluationZX extends "Business Manager Role C
                 Caption = 'Picking Dates';
                 Visible = False;
             }
+            part("Marginal Approval Activities"; "Marginal Approval Activities")
+            {
+                ApplicationArea = Basic, Suite;
+            }
 
         }
     }

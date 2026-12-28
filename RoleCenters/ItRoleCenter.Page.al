@@ -26,6 +26,10 @@ Page 50212 "It Role Center"
                     Enabled = true;
                     ShowFilter = false;
                 }
+                part("Marginal Approval Activities"; "Marginal Approval Activities")
+                {
+                    ApplicationArea = Basic, Suite;
+                }
                 systempart(Control5; MyNotes)
                 {
                 }

@@ -149,6 +149,16 @@ table 50090 "Amazon Setup"
         {
             caption = 'URL Shipping Labels';
         }
+        field(36; "User Approval Mail Code"; Code[10])
+        {
+            Caption = 'User Approval Mail Code';
+            TableRelation = "E-mail address";
+        }
+        field(37; "Rejected Mail Code"; Code[10])
+        {
+            Caption = 'Rejected Mail Code';
+            TableRelation = "E-mail address";
+        }
 
     }
     keys

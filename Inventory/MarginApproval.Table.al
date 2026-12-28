@@ -32,6 +32,10 @@ table 50071 "Margin Approval"
             trigger OnValidate()
             begin
                 "Status Date" := CurrentDateTime();
+                if Status <> Status::Rejected then begin
+                    "Rejected Mail Sent" := false;
+                    "Rejected Mail Sent Date" := 0DT;
+                end;
             end;
         }
         field(6; "User Name"; Code[50])
@@ -123,6 +127,16 @@ table 50071 "Margin Approval"
         field(26; IsApproved; text[10])
         {
             Caption = 'IsApproved HQ';
+        }
+        field(27; "Rejected Mail Sent"; Boolean)
+        {
+            Caption = 'Rejected Mail Sent';
+            Editable = false;
+        }
+        field(28; "Rejected Mail Sent Date"; DateTime)
+        {
+            Caption = 'Rejected Mail Sent Date';
+            Editable = false;
         }
 
     }

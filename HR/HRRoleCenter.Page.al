@@ -15,6 +15,10 @@ Page 50208 "HR Role Center"
                 {
                     Caption = 'Activities';
                 }
+                part("Marginal Approval Activities"; "Marginal Approval Activities")
+                {
+                    ApplicationArea = Basic, Suite;
+                }
             }
         }
     }

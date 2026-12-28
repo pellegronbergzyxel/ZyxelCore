@@ -16,6 +16,10 @@ pageextension 50288 OrderProcessorRoleCenterZX extends "Order Processor Role Cen
             {
                 Caption = 'Picking Dates';
             }
+            part("Marginal Approval Activities"; "Marginal Approval Activities")
+            {
+                ApplicationArea = Basic, Suite;
+            }
 
         }
     }
