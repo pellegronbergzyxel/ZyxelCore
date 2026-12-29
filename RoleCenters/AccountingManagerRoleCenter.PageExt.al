@@ -2,7 +2,7 @@ pageextension 50286 AccountingManagerRoleCenterZX extends "Accounting Manager Ro
 {
     layout
     {
-        addlast(Control1900724708)
+        addlast(rolecenter)
         {
             part("Marginal Approval Activities"; "Marginal Approval Activities")
             {

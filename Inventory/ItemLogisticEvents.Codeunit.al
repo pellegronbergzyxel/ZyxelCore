@@ -413,6 +413,7 @@ codeunit 50091 "Item / Logistic Events"
                 if recSalesPrice.FindSet(true) then
                     repeat
                         recSalesPrice."Ending Date" := Rec."Starting Date" - 1;
+                        recSalesPrice.status := recSalesPrice.status::SystemSkip;
                         recSalesPrice.Modify(true);
 
                         // Sales Price Replicated must be deleted, so the line will be replicated to the sub.

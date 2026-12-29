@@ -218,116 +218,7 @@ page 50118 "Margin Approvals"
                     Rec.UpdateOnSetup();
                 end;
             }
-            action(testmargincheck)
-            {
-                Caption = 'Run margin check API';
-                Image = UpdateDescription;
 
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    Helper.ProcessMarginApproval(rec, false);
-                end;
-            }
-            action(testAllmargincheck)
-            {
-                Caption = 'Run ALL margin check API';
-                Image = UpdateDescription;
-                Promoted = true;
-                PromotedCategory = Process;
-                PromotedIsBig = true;
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    Helper.ProcessMarginApproval(rec, true);
-                end;
-            }
-            action(testPricecheck)
-            {
-                Caption = 'Run Price approval API';
-                Image = UpdateDescription;
-
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    if rec."Source Type" = rec."Source Type"::"Price Book" then
-                        Helper.ProcessPriceApproval(rec, false);
-                end;
-            }
-            action(testAllPricecheck)
-            {
-                Caption = 'Run All Price approval API';
-                Image = UpdateDescription;
-                Promoted = true;
-                PromotedCategory = Process;
-                PromotedIsBig = true;
-
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    if rec."Source Type" = rec."Source Type"::"Price Book" then
-                        Helper.PRICEAPPROVAL();
-                end;
-            }
-            action(testSalesordercheck)
-            {
-                Caption = 'Run Salesorder approval API';
-                Image = UpdateDescription;
-
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    if rec."Source Type" = rec."Source Type"::Sales then
-                        Helper.ProcessOrderApproval(rec, false);
-                end;
-            }
-
-            action(testallSalesordercheck)
-            {
-                Caption = 'Run all Salesorder approval API';
-                Image = UpdateDescription;
-                Promoted = true;
-                PromotedCategory = Process;
-                PromotedIsBig = true;
-
-                trigger OnAction()
-                var
-                    Helper: codeunit AmazonHelper;
-
-                begin
-                    if rec."Source Type" = rec."Source Type"::Sales then
-                        Helper.ORDERAPPROVAL();                 //.ProcessOrderApproval(rec, true);
-                end;
-            }
-            action(ReturnpriceApprovaltoPricelist)
-            {
-                Caption = 'Confirm approval in price list';
-                Image = Apply;
-                ApplicationArea = all;
-
-                trigger OnAction()
-                var
-
-
-                begin
-                    rec.Setapprovedpricebookline(rec);
-                end;
-            }
             action(force)
             {
                 Caption = 'Force approval';
@@ -345,21 +236,118 @@ page 50118 "Margin Approvals"
                     //rec.Setapprovedpricebookline(rec);
                 end;
             }
-            action(Rerunisapproved)
-            {
-                Caption = 'Run Is approved from HQ again';
-                Image = Approval;
-                ApplicationArea = all;
-                Promoted = true;
-                PromotedCategory = Process;
-                PromotedIsBig = true;
-                trigger OnAction()
-                var
-                    amazonhelper: Codeunit AmazonHelper;
 
-                begin
-                    amazonhelper.reRunIsApprovedreplyHQ(rec);
-                end;
+            group(admin)
+            {
+                Caption = 'Administration';
+                action(testmargincheck)
+                {
+                    Caption = 'Run margin check API';
+                    Image = UpdateDescription;
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+
+                    begin
+                        Helper.ProcessMarginApproval(rec, false);
+                    end;
+                }
+                action(testAllmargincheck)
+                {
+                    Caption = 'Run ALL margin check API';
+                    Image = UpdateDescription;
+
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+                    begin
+                        Helper.ProcessMarginApproval(rec, true);
+                    end;
+                }
+                action(testPricecheck)
+                {
+                    Caption = 'Run Price approval API';
+                    Image = UpdateDescription;
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+
+                    begin
+                        if rec."Source Type" = rec."Source Type"::"Price Book" then
+                            Helper.ProcessPriceApproval(rec, false);
+                    end;
+                }
+                action(testAllPricecheck)
+                {
+                    Caption = 'Run All Price approval API';
+                    Image = UpdateDescription;
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+
+                    begin
+                        if rec."Source Type" = rec."Source Type"::"Price Book" then
+                            Helper.PRICEAPPROVAL();
+                    end;
+                }
+                action(testSalesordercheck)
+                {
+                    Caption = 'Run Salesorder approval API';
+                    Image = UpdateDescription;
+
+
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+
+                    begin
+                        if rec."Source Type" = rec."Source Type"::Sales then
+                            Helper.ProcessOrderApproval(rec, false);
+                    end;
+                }
+
+                action(testallSalesordercheck)
+                {
+                    Caption = 'Run all Salesorder approval API';
+                    Image = UpdateDescription;
+                    trigger OnAction()
+                    var
+                        Helper: codeunit AmazonHelper;
+
+                    begin
+                        if rec."Source Type" = rec."Source Type"::Sales then
+                            Helper.ORDERAPPROVAL();                 //.ProcessOrderApproval(rec, true);
+                    end;
+                }
+                action(ReturnpriceApprovaltoPricelist)
+                {
+                    Caption = 'Confirm approval in price list';
+                    Image = Apply;
+                    ApplicationArea = all;
+
+                    trigger OnAction()
+                    var
+
+
+                    begin
+                        rec.Setapprovedpricebookline(rec);
+                    end;
+                }
+                action(Rerunisapproved)
+                {
+                    Caption = 'Run Is approved from HQ again';
+                    Image = Approval;
+                    ApplicationArea = all;
+                    trigger OnAction()
+                    var
+                        amazonhelper: Codeunit AmazonHelper;
+
+                    begin
+                        amazonhelper.reRunIsApprovedreplyHQ(rec);
+                    end;
+                }
+
+
             }
         }
     }

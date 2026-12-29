@@ -149,6 +149,9 @@ table 50071 "Margin Approval"
         key(Key1; "Source Type", "Sales Document Type", "Source No.", "Source Line No.")
         {
         }
+        key(key2; requeststatusDT, status)
+        {
+        }
     }
     trigger OnInsert()
     var
@@ -549,7 +552,10 @@ table 50071 "Margin Approval"
             pricelist.setrange("Price List Code", rec."Source No.");
             pricelist.setrange("Line No.", marginapproval."Source Line No.");
             pricelist.SetRange("Asset No.", marginapproval."Item No.");
+
             if pricelist.FindSet() then begin
+                pricelist.Status := pricelist.Status::RejectedApproval;
+                pricelist.modify(false);
                 pricelist.delete(true);
             end
         end;
