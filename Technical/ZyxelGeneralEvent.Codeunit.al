@@ -11,14 +11,7 @@ codeunit 50087 "Zyxel General Event"
     var
         ZyWebServMgt: Codeunit "Zyxel Web Service Management";
 
-
-    [EventSubscriber(ObjectType::Table, Database::"Price List Line", 'OnAfterModifyEvent', '', false, false)]
-    local procedure OnAfterModifySalesPrice(var Rec: Record "Price List Line"; var xRec: Record "Price List Line"; RunTrigger: Boolean)
-    begin
-
-        //We need TO investigate all delete functions first.
-    end;
-
+ 
     [EventSubscriber(ObjectType::Table, Database::"Price List Line", 'OnAfterDeleteEvent', '', false, false)]
     local procedure OnAfterDeleteSalesPrice(var Rec: Record "Price List Line"; RunTrigger: Boolean)
     var

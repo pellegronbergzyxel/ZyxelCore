@@ -2059,8 +2059,7 @@ codeunit 50055 AmazonHelper
 
     begin
 
-        if not Marginsetup.get('MARCHETST') then
-            error('Please create MARCHETST in setup');
+        GetMarginSetup(Marginsetup, 'MARCHETST', 'MARCHEPRD');
         if SentMarginApproval(MarginApproval, Marginsetup, JsontextReply, All) then begin
             IF jsonTokenMain.ReadFrom(JsontextReply) then
                 if jsonTokenMain.SelectToken('margincheckresult', jsonTokenorders) then begin
@@ -2131,8 +2130,7 @@ codeunit 50055 AmazonHelper
         if MarginApproval.requeststatus <> MarginApproval.requeststatus::WaitingPrice then
             exit;
 
-        if not Marginsetup.get('PRICHETST') then
-            error('Please create PriCHETST in setup');
+        GetMarginSetup(Marginsetup, 'PRICHETST', 'PRICHEPRD');
 
         if SentPriceApproval(MarginApproval, Marginsetup, JsontextReply, all) then begin
             IF jsonTokenMain.ReadFrom(JsontextReply) then
@@ -2178,8 +2176,7 @@ codeunit 50055 AmazonHelper
         if MarginApproval.requeststatus <> MarginApproval.requeststatus::WaitingPrice then
             exit;
 
-        if not Marginsetup.get('ORDERTST') then
-            error('Please create ORDERTST in setup');
+        GetMarginSetup(Marginsetup, 'ORDERTST', 'ORDERPRD');
 
         if SentOrderApproval(MarginApproval, Marginsetup, JsontextReply, All) then begin
             IF jsonTokenMain.ReadFrom(JsontextReply) then
@@ -2308,7 +2305,7 @@ codeunit 50055 AmazonHelper
                 case MarginApproval."Source Type" of
                     MarginApproval."Source Type"::Sales:
                         begin
-                            if Salesline.get(MarginApproval."Sales Document Type",MarginApproval."Source No.",MarginApproval."Source Line No.") then
+                            if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source No.", MarginApproval."Source Line No.") then
                                 tempcurr := Salesline."Currency Code"
                         end;
                     MarginApproval."Source Type"::"Price Book":
@@ -2646,7 +2643,7 @@ codeunit 50055 AmazonHelper
                 case MarginApproval."Source Type" of
                     MarginApproval."Source Type"::Sales:
                         begin
-                            if Salesline.get(MarginApproval."Sales Document Type",MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
+                            if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
                                 tempcurr := Salesline."Currency Code";
                                 tempQty := round(Salesline.Quantity, 1, '>') div 1;
                             end;
@@ -2723,7 +2720,7 @@ codeunit 50055 AmazonHelper
         case MarginApproval."Source Type" of
             MarginApproval."Source Type"::Sales:
                 begin
-                    if Salesline.get(MarginApproval."Sales Document Type",MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
+                    if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
                         tempcurr := Salesline."Currency Code";
                         tempQty := round(Salesline.Quantity, 1, '>') div 1;
                     end;
@@ -2805,7 +2802,7 @@ codeunit 50055 AmazonHelper
                 case MarginApproval."Source Type" of
                     MarginApproval."Source Type"::Sales:
                         begin
-                            if Salesline.get(MarginApproval."Sales Document Type",MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
+                            if Salesline.get(MarginApproval."Sales Document Type", MarginApproval."Source No.", MarginApproval."Source Line No.") then begin
                                 tempcurr := Salesline."Currency Code";
                                 tempQty := round(Salesline.Quantity, 1, '>') div 1;
                             end;
@@ -2850,6 +2847,11 @@ codeunit 50055 AmazonHelper
     begin
         if PriceListLine."Amount Type" = PriceListLine."Amount Type"::Discount then
             exit;
+        if PriceListLine.Status = PriceListLine.Status::SystemSkip then begin
+            PriceListLine.Status := PriceListLine.Status::Inactive;
+            
+            exit;
+        end;
 
         salessetup.get();
         if MarginApproval.MarginApprovalActive() and MarginItemShouldApproves(PriceListLine."Product No.") then begin
@@ -2991,7 +2993,8 @@ codeunit 50055 AmazonHelper
         x: integer;
         tempboolean: Boolean;
     begin
-        if rec."Unit Price" <> xRec."Unit Price" then
+
+        if (rec."Unit Price" <> xRec."Unit Price") and not rec.IsTemporary then
             checkandSetMarginApproval(rec, tempboolean, false);
     end;
 
@@ -3002,8 +3005,7 @@ codeunit 50055 AmazonHelper
         salessetup: Record "Sales & Receivables Setup";
         MarginApproval: record "Margin Approval";
     begin
-        //        salessetup.get();
-        //      if salessetup."Margin Approval" then begin
+
     end;
     //end;
 
@@ -3187,8 +3189,10 @@ codeunit 50055 AmazonHelper
     procedure insertValueandValidatepriceline(PriceListHeader: Record "Price List Header"; Itemno: code[20]; currcode: code[10]; startdate: date; enddata: date; Unitprice: Decimal; Custcode: code[20]; Custtype: code[20]; UoM: Code[10]; minQty: Decimal)
     var
         Pricelistline: record "Price List Line";
+        Salessetup: Record "Sales & Receivables Setup";
         X: Integer;
     begin
+        Salessetup.get();
         Pricelistline.setrange("Price List Code", PriceListHeader.code);
         if Pricelistline.findlast then
             x := X + 10000 + Pricelistline."Line No.";
@@ -3237,6 +3241,8 @@ codeunit 50055 AmazonHelper
 
         Pricelistline.Verify();
         Pricelistline.get(Pricelistline."Price List Code", Pricelistline."Line No.");
+        if Salessetup."Margin Approval" <> Salessetup."Margin Approval"::inActive then
+            Pricelistline.Status := Pricelistline.Status::WaitingApproval;
         Pricelistline.modify(true);
 
 
@@ -3767,6 +3773,21 @@ codeunit 50055 AmazonHelper
 
     end;
 
+    // Margin API setup: the TST code in test, the PRD code in production.
+    local procedure GetMarginSetup(var Marginsetup: Record "Amazon Setup"; TestCode: Code[10]; ProductionCode: Code[10])
+    var
+        ServEnviron: Record "Server Environment";
+        SetupCode: Code[10];
+        lText001: Label 'Please create %1 in setup';
+    begin
+        if ServEnviron.ProductionEnvironment() then
+            SetupCode := ProductionCode
+        else
+            SetupCode := TestCode;
+        if not Marginsetup.Get(SetupCode) then
+            Error(lText001, SetupCode);
+    end;
+
     // Margin approval mails >>
     // Job queue parameter 'MAILCOMMENT': lines waiting for a user comment.
     // Flow 1: one mail to each user with the user's own lines. Flow 2: one mail to the mail code's recipients with all lines.
@@ -3877,6 +3898,8 @@ codeunit 50055 AmazonHelper
     local procedure BuildMarginApprovalMailBody(var MarginApproval: Record "Margin Approval"; Header: Text; Rejected: Boolean; ShowUser: Boolean; var MailedEntryNos: List of [Integer]): Text
     var
         Body: TextBuilder;
+        lText001: Label 'Link';
+        lText002: Label 'Open';
     begin
         Body.Append('<p>' + HtmlText(Header) + '</p>');
         Body.Append('<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse">');
@@ -3896,6 +3919,8 @@ codeunit 50055 AmazonHelper
         AddHtmlCell(Body, MarginApproval.FieldCaption("Status Date"), true);
         if Rejected then
             AddHtmlCell(Body, MarginApproval.FieldCaption("Approver Comment"), true);
+        if not ShowUser then
+            AddHtmlCell(Body, lText001, true);
         Body.Append('</tr>');
         repeat
             Body.Append('<tr>');
@@ -3914,6 +3939,8 @@ codeunit 50055 AmazonHelper
             AddHtmlCell(Body, Format(MarginApproval."Status Date"), false);
             if Rejected then
                 AddHtmlCell(Body, MarginApproval."Approver Comment", false);
+            if not ShowUser then  // Only in the mail to the user.
+                Body.Append('<td><a href="' + HtmlText(GetMarginApprovalUrl(MarginApproval."Entry No.")) + '">' + HtmlText(lText002) + '</a></td>');
             Body.Append('</tr>');
             if not MailedEntryNos.Contains(MarginApproval."Entry No.") then
                 MailedEntryNos.Add(MarginApproval."Entry No.");
@@ -3933,6 +3960,17 @@ codeunit 50055 AmazonHelper
             exit(Customer.Name);
     end;
 
+    // Web client link to the "Margin Approvals" page, filtered to the one entry.
+    local procedure GetMarginApprovalUrl(EntryNo: Integer): Text
+    var
+        MarginApproval: Record "Margin Approval";
+    begin
+        MarginApproval.SetRange("Entry No.", EntryNo);
+        if not MarginApproval.FindFirst() then
+            exit('');
+        exit(GetUrl(ClientType::Web, CompanyName(), ObjectType::Page, Page::"Margin Approvals", MarginApproval, true));
+    end;
+
     local procedure AddHtmlCell(var Body: TextBuilder; Value: Text; IsHeader: Boolean)
     begin
         if IsHeader then
@@ -3947,6 +3985,7 @@ codeunit 50055 AmazonHelper
         Value := Value.Replace('&', '&amp;');
         Value := Value.Replace('<', '&lt;');
         Value := Value.Replace('>', '&gt;');
+        Value := Value.Replace('"', '&quot;');
         Value := Value.Replace('%', '&#37;');
         Value := Value.Replace('LINK', 'L&#73;NK');
         exit(Value);

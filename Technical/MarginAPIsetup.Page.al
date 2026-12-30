@@ -60,12 +60,37 @@ page 50150 "Margin API setup"
         zyxelApitype: enum zyxelApitype;
 
     begin
+        CreateMarginSetupCodes();
         rec.setrange(Apitype, zyxelApitype::Margin);
     end;
 
     trigger OnInsertRecord(BelowxRec: Boolean): Boolean
     begin
         rec.Apitype := zyxelApitype::Margin;
+    end;
+
+    // The codes AmazonHelper uses: TST in test, PRD in production.
+    local procedure CreateMarginSetupCodes()
+    begin
+        CreateMarginSetupCode('MARCHETST', 'Margin check - test');
+        CreateMarginSetupCode('MARCHEPRD', 'Margin check - production');
+        CreateMarginSetupCode('PRICHETST', 'Price approval - test');
+        CreateMarginSetupCode('PRICHEPRD', 'Price approval - production');
+        CreateMarginSetupCode('ORDERTST', 'Order approval - test');
+        CreateMarginSetupCode('ORDERPRD', 'Order approval - production');
+    end;
+
+    local procedure CreateMarginSetupCode(SetupCode: Code[10]; SetupDescription: Text[100])
+    var
+        MarginSetup: Record "Amazon Setup";
+    begin
+        if MarginSetup.Get(SetupCode) then
+            exit;
+        MarginSetup.Init();
+        MarginSetup.Code := SetupCode;
+        MarginSetup.Description := SetupDescription;
+        MarginSetup.Apitype := zyxelApitype::Margin;
+        MarginSetup.Insert(true);
     end;
 
 }
