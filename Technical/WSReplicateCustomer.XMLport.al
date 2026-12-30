@@ -1209,6 +1209,7 @@ xmlport 50036 "WS Replicate Customer"
         RecRef: RecordRef;
         FldRef: FieldRef;
         PrevNo: Code[20];
+        oldReportID: Integer;
     begin
         ItalianDB := ZGT.CompanyNameIs(14);  // IT
 
@@ -1305,17 +1306,25 @@ xmlport 50036 "WS Replicate Customer"
                     until "Ship-to Address".Next() = 0;
 
                 // Custom Report Selection
-                recCustRepSelection.SetRange("Source Type", Database::Customer);
-                recCustRepSelection.SetRange("Source No.", Customer."No.");
-                recCustRepSelection.DeleteAll();
-                recCustRepSelection.Reset();
+                // 30-12-2026 BK #Pagero
+                //recCustRepSelection.SetRange("Source Type", Database::Customer);
+                //recCustRepSelection.SetRange("Source No.", Customer."No.");
+                //recCustRepSelection.DeleteAll();
+                //recCustRepSelection.Reset();
 
                 "Custom Report Selection".SetRange("Source Type", Database::Customer);
                 "Custom Report Selection".SetRange("Source No.", Customer."No.");
                 if "Custom Report Selection".FindSet() then
-                    repeat
-                        recCustRepSelection := "Custom Report Selection";
-                        recCustRepSelection.Insert();
+                    repeat //30-12-2026 BK #Pagero
+                        if recCustRepSelection.get("Custom Report Selection"."Source Type", "Custom Report Selection"."Source No.", "Custom Report Selection".Usage, "Custom Report Selection".Sequence) then begin
+                            oldReportID := recCustRepSelection."Report ID";
+                            recCustRepSelection := "Custom Report Selection";
+                            recCustRepSelection."Report ID" := oldReportID;
+                            recCustRepSelection.Modify();
+                        end else begin
+                            recCustRepSelection := "Custom Report Selection";
+                            recCustRepSelection.Insert();
+                        end;
                     until "Custom Report Selection".Next() = 0;
 
                 // Cross-Reference
